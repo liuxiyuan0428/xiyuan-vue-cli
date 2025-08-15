@@ -49,6 +49,22 @@ module.exports = {
 		host: "localhost", //要设置当前访问的ip 否则失效
 		port: 8080,
 		open: true, //浏览器自动打开页面,
+		before(app) {
+			const { compareAcrossProviders } = require("./server/providers");
+			app.get("/api/compare", async (req, res) => {
+				const q = (req.query.q || "").toString().trim();
+				if (!q) {
+					res.status(400).json({ message: "缺少关键词 q" });
+					return;
+				}
+				try {
+					const items = await compareAcrossProviders(q);
+					res.json({ items });
+				} catch (err) {
+					res.status(500).json({ message: err.message || "服务器错误" });
+				}
+			});
+		},
 		proxy: {
 			"/api-proxy": {
 				target: "http://ecstest2018.10010.com",
